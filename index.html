@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>一句一句朗读 — 可爱风格</title>
+
+  <style>
+    :root{
+      --bg:#fff8ff;
+      --card:#fff;
+      --accent:#ff9fc4;
+      --accent2:#ffd6a5;
+      --text:#333;
+      --muted:#7a6b7a;
+      --shadow: 0 8px 24px rgba(122,107,122,0.12);
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+      background:url('https://wallpaperaccess.com/full/1164977.jpg') center/cover no-repeat fixed;
+      color:var(--text);
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:36px;
+    }
+
+    .card{
+      width:900px;
+      max-width:95%;
+      background:var(--card);
+      border-radius:20px;
+      padding:36px;
+      box-shadow:var(--shadow);
+      display:flex;
+      gap:24px;
+      align-items:center;
+    }
+
+    .left{ flex:1; }
+
+    .cute-head{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .avatar{
+      width:78px;height:78px;
+      border-radius:18px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;
+      color:#fff;
+      font-size:34px;
+      box-shadow:0 6px 18px rgba(255,159,196,0.25);
+    }
+
+    h1{margin:0;font-size:20px}
+    p.subtitle{margin:6px 0 18px;color:var(--muted)}
+
+    .sentence-box{
+      background:linear-gradient(180deg,#ffffff,#fffaf6);
+      border-radius:16px;
+      padding:28px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:160px;
+    }
+
+    .sentence{
+      font-size:40px;
+      line-height:1.6;
+      text-align:center;
+      letter-spacing:1px;
+    }
+
+    .sentence .ch{
+      transition: color 120ms ease, transform 120ms ease;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      margin-top:18px;
+    }
+
+    button{
+      padding:12px 18px;
+      border-radius:12px;
+      border:none;
+      cursor:pointer;
+      font-weight:700;
+      box-shadow:0 6px 18px rgba(0,0,0,0.06);
+    }
+
+    .btn-primary{
+      background:linear-gradient(90deg,var(--accent),#ffd6a5);
+      color:#6b2747;
+    }
+
+    .btn-ghost{
+      background:transparent;
+      border:2px solid #fde8f0;
+      color:var(--accent);
+    }
+
+    .small{
+      padding:8px 12px;
+      border-radius:10px;
+      font-weight:600;
+    }
+
+    .side{width:260px}
+
+    .meta{
+      background:#fff7fb;
+      border-radius:12px;
+      padding:14px;
+      box-shadow:0 6px 18px rgba(122,107,122,0.04);
+    }
+
+    .meta p{margin:6px 0;color:var(--muted);font-size:14px}
+
+    .footer{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:13px;
+      text-align:center;
+    }
+
+    @media (max-width:740px){
+      .card{flex-direction:column;padding:18px}
+      .side{width:100%}
+      .sentence{font-size:30px}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card" role="application" aria-label="一句一句朗读界面">
+      <div class="left">
+        <div class="cute-head">
+          <div class="avatar">学</div>
+          <div>
+            <h1>一句一句朗读 — 可爱风</h1>
+            <p class="subtitle">按 空格 / ← / → 或点击按钮切换；点“朗读”听机器朗读（中文）。</p>
+          </div>
+        </div>
+
+        <div class="sentence-box" id="sentenceBox">
+          <div class="sentence" id="sentenceText">加载中…</div>
+        </div>
+
+        <div class="controls">
+          <button id="prevBtn" class="small">⬅ 上一句</button>
+          <button id="playBtn" class="btn-primary">🔊 朗读</button>
+          <button id="nextBtn" class="small">下一句 ➡</button>
+          <button id="autoBtn" class="btn-ghost small">▶ 自动朗读：关</button>
+        </div>
+
+        <div class="footer">显示 1 / ？ · 可用于课堂投影，字体大且清晰</div>
+      </div>
+
+      <div class="side" style="display:none">
+        <div class="meta">
+          <h3 style="margin:0 0 6px 0">句子清单</h3>
+          <p id="countInfo">一共有 0 句</p>
+          <ol id="list" style="padding-left:18px;margin:8px 0 0 0;color:var(--muted)"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全新课文（猫咪版）
+    const sentences = [
+      "一只可爱的猫，坐在窗台上。",
+      "它看着我画图画。",
+      "我画美丽的花瓶，花瓶插着五颜六色的花，还有可爱的狗尾草。",
+      "窗外，小鸟在叫我，小狗在叫我，迎风飘摇的枝条也在叫我。",
+      "我不理它们，用心画啊画。",
+      "一只可爱的猫，坐在窗台上。",
+      "它看着我弹钢琴。",
+      "我弹了一支又一支的歌曲，忽高忽低，忽快忽慢，有时像河水在流动，有时像海浪在歌唱。",
+      "钢琴上，小布熊在叫我，洋娃娃在叫我，那个可爱的不倒翁也在叫我。",
+      "我不理它们，用心地弹啊弹。",
+      "窗台上那只猫笑了。",
+      "它叫了一声：“喵——呜——”。",
+      "好像在说：“真是个专心的好女孩！”"
+    ];
+
+    const sentenceText = document.getElementById('sentenceText');
+    const listEl = document.getElementById('list');
+    const countInfo = document.getElementById('countInfo');
+    let index = 0;
+    let auto = false;
+    let autoTimer = null;
+
+    function renderList(){
+      if(!listEl) return;
+      listEl.innerHTML = '';
+      sentences.forEach((s,i)=>{
+        const li = document.createElement('li');
+        li.textContent = (i+1) + '. ' + s.slice(0,30) + (s.length>30? '…':'');
+        li.onclick = ()=>{ goTo(i); speakCurrent(); };
+        listEl.appendChild(li);
+      });
+      countInfo.textContent = `一共有 ${sentences.length} 句`;
+      updateFooter();
+    }
+
+    function updateFooter(){
+      const f = document.querySelector('.footer');
+      if(f) f.innerHTML = `显示 ${index+1} / ${sentences.length} · 可用于课堂投影，字体大且清晰`;
+    }
+
+    function show(){
+      const s = sentences[index];
+      sentenceText.innerHTML = s.split('').map((ch,i)=>`<span class="ch" data-i="${i}">${ch}</span>`).join('');
+      updateFooter();
+
+      sentenceText.style.transition = 'none';
+      sentenceText.style.transform = 'translateY(6px)';
+      sentenceText.style.opacity = '0';
+
+      setTimeout(()=>{
+        sentenceText.style.transition='all 260ms ease';
+        sentenceText.style.transform='translateY(0)';
+        sentenceText.style.opacity='1';
+      },10);
+    }
+
+    function goTo(i){
+      if(i<0) i = 0;
+      if(i>=sentences.length) i = sentences.length-1;
+      index = i;
+      show();
+    }
+
+    function next(){ goTo(index+1); if(auto) scheduleAuto(); }
+    function prev(){ goTo(index-1); }
+
+    function speakCurrent(){
+      if(!('speechSynthesis' in window)) return alert('浏览器不支持朗读功能。');
+
+      window.speechSynthesis.cancel();
+      clearHighlights();
+
+      const msg = new SpeechSynthesisUtterance(sentences[index]);
+      msg.lang = 'zh-CN';
+      msg.rate = 0.95;
+
+      msg.onboundary = (e)=>{
+        if(typeof e.charIndex === 'number'){
+          highlightChar(e.charIndex);
+        }
+      };
+
+      msg.onend = ()=> setTimeout(clearHighlights,600);
+
+      window.speechSynthesis.speak(msg);
+    }
+
+    function highlightChar(i){
+      const span = document.querySelector(`.ch[data-i='${i}']`);
+      if(span){
+        clearHighlights();
+        span.style.color = '#ff4fa3';
+        span.style.transform = 'translateY(-4px)';
+      }
+    }
+
+    function clearHighlights(){
+      document.querySelectorAll('.ch').forEach(el=>{
+        el.style.color='';
+        el.style.transform='';
+      });
+    }
+
+    function scheduleAuto(){
+      clearTimeout(autoTimer);
+      if(!auto) return;
+
+      autoTimer = setTimeout(()=>{
+        speakCurrent();
+        const nextI = (index+1) % sentences.length;
+        setTimeout(()=>{ goTo(nextI); if(auto) scheduleAuto(); }, 1200);
+      },600);
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', ()=>{ next(); speakCurrent(); });
+    document.getElementById('prevBtn').addEventListener('click', ()=>{ prev(); speakCurrent(); });
+    document.getElementById('playBtn').addEventListener('click', ()=> speakCurrent());
+    document.getElementById('autoBtn').addEventListener('click', ()=>{
+      auto = !auto;
+      autoBtn.textContent = auto ? '▶ 自动朗读：开' : '▶ 自动朗读：关';
+      if(auto) scheduleAuto();
+      else clearTimeout(autoTimer);
+    });
+
+    window.addEventListener('keydown', (e)=>{
+      if(e.code === 'Space'){ e.preventDefault(); next(); speakCurrent(); }
+      else if(e.key === 'ArrowRight'){ next(); speakCurrent(); }
+      else if(e.key === 'ArrowLeft'){ prev(); speakCurrent(); }
+    });
+
+    renderList();
+    show();
+
+    document.getElementById('sentenceBox').addEventListener('click', ()=> speakCurrent());
+  </script>
+</body>
+</html>
